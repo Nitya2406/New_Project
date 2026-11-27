@@ -1,0 +1,171 @@
+============================================================ A. WINDOWS
+POWERSHELL — FIND PEM, SET PERMISSIONS, CONNECT
+============================================================
+
+Go to the folder where the PEM file is stored
+
+cd “C:”
+
+List PEM files in this folder and confirm the exact filename
+
+Get-ChildItem *.pem
+
+Confirm that this exact PEM file exists
+
+Test-Path “C:_pair.pem”
+
+Restrict inherited permissions on the PEM file
+
+icacls “C:_pair.pem” /inheritance:r
+
+Give the current Windows user read permission
+
+icacls “C:_pair.pem” /grant:r “(env:USERNAME):(R)”
+
+Connect to Ubuntu EC2 (replace IP if it changes)
+
+ssh -i “C:_pair.pem” ubuntu@YOUR_PUBLIC_IP
+
+Example using the public IP used earlier:
+
+ssh -i “C:_pair.pem” ubuntu@44.223.10.38
+
+OPTIONAL: create a short permanent SSH alias
+
+Run this in PowerShell to open SSH config in Notepad:
+
+notepad “$env:USERPROFILE.ssh”
+
+Paste and save the following lines in that config file:
+
+Host myaws
+
+HostName YOUR_PUBLIC_IP
+
+User ubuntu
+
+IdentityFile C:/Users/Nitya/OneDrive/Desktop/newwwww/new_pair.pem
+
+After saving, connect using:
+
+ssh myaws
+============================================================ E. UBUNTU
+EC2 — INSTALL TOOLS
+============================================================
+
+Update package list
+
+sudo apt update
+
+Upgrade installed packages (optional)
+
+sudo apt upgrade -y
+
+Install Git and Docker
+
+sudo apt install -y git docker.io
+
+Enable and start Docker
+
+sudo systemctl enable –now docker
+
+Check Git and Docker versions
+
+git –version sudo docker –version
+
+Check Docker service
+
+sudo systemctl status docker # Press q to exit the status screen.
+
+============================================================ F. UBUNTU
+EC2 — GET PROJECT FROM GITHUB
+============================================================
+
+Go to home directory
+
+cd ~
+
+Clone your repository (replace URL)
+
+git clone YOUR_GITHUB_REPOSITORY_URL
+
+Enter the cloned project folder (change folder name if different)
+
+cd aws_repo
+
+List project files
+
+ls -la
+
+============================================================ G. UBUNTU
+EC2 — CREATE HTML FILE DIRECTLY (USE IF NEEDED)
+============================================================
+
+Run inside the project folder
+
+cat > index.html <<‘EOF’ <!DOCTYPE html>
+Hello World
+Hello World!
+My First AWS Docker Application
+Successfully deployed using AWS EC2, Docker and Nginx.
+EOF
+
+Check the HTML content
+
+cat index.html
+
+============================================================ H. UBUNTU
+EC2 — CREATE DOCKERFILE DIRECTLY
+============================================================
+
+IMPORTANT: Run this command in the Ubuntu terminal.
+
+Do NOT put the “cat > Dockerfile” line inside the Dockerfile.
+
+cat > Dockerfile <<‘EOF’ FROM nginx:latest COPY index.html
+/usr/share/nginx/html/index.html EXPOSE 80 CMD [“nginx”, “-g”, “daemon
+off;”] EOF
+
+Check the Dockerfile
+
+cat Dockerfile
+
+============================================================ I. UBUNTU
+EC2 — BUILD IMAGE AND RUN CONTAINER
+============================================================
+
+Make sure you are in the folder containing index.html and Dockerfile
+
+pwd ls -la
+
+Build Docker image
+
+sudo docker build –no-cache -t mywebapp .
+
+Remove old container if it exists
+
+sudo docker rm -f mycontainer 2>/dev/null || true
+
+Run the container; host port 80 maps to container port 80
+
+sudo docker run -d –name mycontainer -p 80:80 mywebapp
+
+============================================================ J. UBUNTU
+EC2 — VERIFY WEBSITE
+============================================================
+
+Show running containers
+
+sudo docker ps
+
+Show all containers, including stopped ones
+
+sudo docker ps -a
+
+View container logs
+
+sudo docker logs mycontainer
+
+Confirm custom HTML is inside container
+
+sudo docker exec mycontainer cat /usr/share/nginx/html/index.html
