@@ -1,0 +1,376 @@
+pipeline {
+    agent any
+
+    tools {
+        maven 'MAVEN-HOME'
+    }
+
+    stages {
+
+        stage('Git Repo & Clean') {
+            steps {
+                bat 'git clone YOUR_GITHUB_URL'
+                bat 'mvn clean -f mavenjava'
+            }
+        }
+
+        stage('Install') {
+            steps {
+                bat 'mvn install -f mavenjava'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                bat 'mvn test -f mavenjava'
+            }
+        }
+
+        stage('Package') {
+            steps {
+                bat 'mvn package -f mavenjava'
+            }
+        }
+    }
+}
+------------------------------------------------------------------------------------------------
+pipeline {
+    agent any
+
+    tools {
+        maven 'MAVEN-HOME'
+    }
+
+    stages {
+
+        stage('Git Clone & Clean') {
+            steps {
+                bat 'git clone YOUR_GITHUB_URL'
+                bat 'mvn clean -f MavenWeb'
+            }
+        }
+
+        stage('Install') {
+            steps {
+                bat 'mvn install -f MavenWeb'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                bat 'mvn test -f MavenWeb'
+            }
+        }
+
+        stage('Package') {
+            steps {
+                bat 'mvn package -f MavenWeb'
+            }
+        }
+    }
+
+}
+-----------------------------------------------------------------------------------
+MINIKUBE COMMANDS
+
+minikube version
+minikube start
+minikube start --driver=docker
+minikube status
+minikube stop
+minikube delete
+minikube dashboard
+minikube logs
+minikube service mynginx --url
+minikube tunnel
+
+KUBECTL BASIC COMMANDS
+
+kubectl version --client
+kubectl cluster-info
+kubectl get nodes
+kubectl get pods
+kubectl get pods -A
+kubectl get pods -o wide
+kubectl get deployments
+kubectl get services
+kubectl get namespaces
+kubectl get all
+
+POD COMMANDS
+
+kubectl run mypod --image=nginx
+kubectl get pods
+kubectl describe pod POD_NAME
+kubectl logs POD_NAME
+kubectl logs -f POD_NAME
+kubectl delete pod POD_NAME
+kubectl exec -it POD_NAME -- /bin/bash
+kubectl exec -it POD_NAME -- /bin/sh
+
+DEPLOYMENT COMMANDS
+
+kubectl create deployment mynginx --image=nginx
+kubectl get deployments
+kubectl describe deployment mynginx
+kubectl delete deployment mynginx
+kubectl set image deployment/mynginx nginx=nginx:latest
+kubectl rollout status deployment/mynginx
+kubectl rollout history deployment/mynginx
+kubectl rollout undo deployment/mynginx
+kubectl rollout restart deployment/mynginx
+
+SCALING COMMANDS
+
+kubectl scale deployment mynginx --replicas=2
+kubectl scale deployment mynginx --replicas=3
+kubectl scale deployment mynginx --replicas=4
+
+SERVICE COMMANDS
+
+kubectl get services
+kubectl describe service mynginx
+kubectl expose deployment mynginx --type=NodePort --port=80 --target-port=80
+kubectl delete service mynginx
+
+PORT FORWARDING
+
+kubectl port-forward svc/mynginx 8081:80
+kubectl port-forward pod/mypod 8081:80
+
+YAML COMMANDS
+
+kubectl apply -f deployment.yaml
+kubectl create -f deployment.yaml
+kubectl get -f deployment.yaml
+kubectl delete -f deployment.yaml
+kubectl describe -f deployment.yaml
+
+NAMESPACE COMMANDS
+
+kubectl get namespaces
+kubectl create namespace test
+kubectl get pods -n test
+kubectl delete namespace test
+kubectl config set-context --current --namespace=test
+
+TROUBLESHOOTING COMMANDS
+
+kubectl describe pod POD_NAME
+kubectl logs POD_NAME
+kubectl describe deployment DEPLOYMENT_NAME
+kubectl get events
+kubectl top pods
+kubectl get nodes
+kubectl rollout restart deployment/NAME
+kubectl rollout undo deployment/NAME
+
+COMPLETE NGINX PRACTICAL
+
+minikube start --driver=docker
+minikube status
+kubectl create deployment mynginx --image=nginx
+kubectl get deployments
+kubectl get pods
+kubectl describe pods
+kubectl expose deployment mynginx --type=NodePort --port=80 --target-port=80
+kubectl get services
+kubectl scale deployment mynginx --replicas=4
+kubectl get pods
+kubectl port-forward svc/mynginx 8081:80
+minikube dashboard
+
+CLEANUP
+
+kubectl delete deployment mynginx
+kubectl delete service mynginx
+minikube stop
+minikube delete
+-------------------------------------------------------------------------------------------------
+# CHECK DOCKER INSTALLATION
+docker --version
+
+# DOWNLOAD NAGIOS IMAGE
+docker pull jasonrivers/nagios:latest
+
+# CHECK DOWNLOADED IMAGES
+docker images
+
+# CREATE AND RUN NAGIOS CONTAINER
+docker run --name nagiosdemo -p 8888:80 jasonrivers/nagios:latest
+
+# CHECK RUNNING CONTAINERS
+docker ps
+
+# CHECK ALL CONTAINERS
+docker ps -a
+
+# VIEW NAGIOS LOGS
+docker logs nagiosdemo
+
+# CONTINUOUSLY VIEW LOGS
+docker logs -f nagiosdemo
+
+# STOP NAGIOS CONTAINER
+docker stop nagiosdemo
+
+# START NAGIOS CONTAINER
+docker start nagiosdemo
+
+# RESTART NAGIOS CONTAINER
+docker restart nagiosdemo
+
+# INSPECT CONTAINER DETAILS
+docker inspect nagiosdemo
+
+# VIEW RESOURCE USAGE
+docker stats nagiosdemo
+
+# ENTER CONTAINER TERMINAL
+docker exec -it nagiosdemo /bin/bash
+
+# REMOVE NAGIOS CONTAINER
+docker stop nagiosdemo
+docker rm nagiosdemo
+
+# REMOVE NAGIOS IMAGE
+docker rmi jasonrivers/nagios:latest
+
+# CHECK DOCKER IMAGES
+docker images
+
+# CHECK CONTAINERS
+docker ps -a
+-----------------------------------------------------------------------------------------------
+Docker single container 
+# ------------------------------------------
+# SINGLE CONTAINER - DOCKER
+# ------------------------------------------
+
+# 1. Update Ubuntu packages
+sudo apt update
+
+# 2. Install Docker
+sudo apt install docker.io -y
+
+# 3. Start Docker service
+sudo systemctl start docker
+
+# 4. Enable Docker on system startup
+sudo systemctl enable docker
+
+# 5. Check Docker version
+sudo docker --version
+
+# 6. Check Docker service status
+sudo systemctl status docker
+
+# 7. Download Nginx image from Docker Hub
+sudo docker pull nginx
+
+# 8. List available Docker images
+sudo docker images
+
+# 9. Create a Dockerfile
+nano Dockerfile
+
+# Paste these contents into Dockerfile:
+# FROM nginx:latest
+# COPY index.html /usr/share/nginx/html/index.html
+# EXPOSE 80
+# CMD ["nginx", "-g", "daemon off;"]
+
+# 10. Create HTML file
+nano index.html
+
+# Paste your HTML content, then save the file.
+
+# 11. Build Docker image
+sudo docker build -t mywebapp .
+
+# 12. Build image without using cache
+sudo docker build --no-cache -t mywebapp .
+
+# 13. Run container in detached mode
+sudo docker run -d --name mycontainer -p 80:80 mywebapp
+
+# 14. Run container with a different host port (8080)
+sudo docker run -d --name mycontainer2 -p 8080:80 mywebapp
+
+# 15. List running containers
+sudo docker ps
+
+# 16. List all containers (including stopped ones)
+sudo docker ps -a
+
+# 17. Display container logs
+sudo docker logs mycontainer
+
+# 18. Follow container logs continuously
+sudo docker logs -f mycontainer
+
+# 19. Access container terminal
+sudo docker exec -it mycontainer bash
+
+# 20. Execute a command inside the container
+sudo docker exec mycontainer ls /usr/share/nginx/html
+
+# 21. Stop container
+sudo docker stop mycontainer
+
+# 22. Start stopped container
+sudo docker start mycontainer
+
+# 23. Restart container
+sudo docker restart mycontainer
+
+# 24. Remove container
+sudo docker rm mycontainer
+
+# 25. Forcefully remove running/stopped container
+sudo docker rm -f mycontainer
+
+# 26. Remove Docker image
+sudo docker rmi mywebapp
+
+# 27. Remove downloaded Nginx image
+sudo docker rmi nginx
+
+# 28. View container resource usage
+sudo docker stats
+
+# 29. Inspect container details
+sudo docker inspect mycontainer
+
+# 30. View Docker networks
+sudo docker network ls
+
+# 31. View Docker volumes
+sudo docker volume ls
+-------------------------------------------------------------------------------------------------
+# Create a custom Docker network
+sudo docker network create mynetwork
+
+# Run first container
+sudo docker run -d --name web1 --network mynetwork nginx
+
+# Run second container
+sudo docker run -d --name web2 --network mynetwork nginx
+
+# List Docker networks
+sudo docker network ls
+
+# Inspect custom network
+sudo docker network inspect mynetwork
+
+# Connect an existing container to network
+sudo docker network connect mynetwork mycontainer
+
+# Disconnect container from network
+sudo docker network disconnect mynetwork web1
+
+# Remove containers
+sudo docker rm -f web1 web2
+
+# Remove custom network
+sudo docker network rm mynetwork
